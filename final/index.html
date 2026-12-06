@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bold Fantastic | Steve Elias Oregel | CRCP 6330 Final Project</title>
+<meta name="description" content="Final project for CRCP 6330 Creative Coding for the Web: an interactive p5.js cover built from my own curated context, and the semester of work that led to it.">
+<style>
+  :root {
+    --ink: #0d0a11;
+    --ink-2: #15111b;
+    --paper: #efe8d8;
+    --dim: #a49c8e;
+    --line: rgba(239, 232, 216, 0.16);
+    --gold: #d9b85c;
+    --red: #c6122a;
+    --serif: Didot, "Bodoni MT", "Bodoni 72", "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --bar: 46px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+  a { color: var(--paper); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+  a:hover { color: var(--gold); }
+  .caps { font-family: var(--sans); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
+
+  /* top bar */
+  .bar { height: var(--bar); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(13, 10, 17, 0.92);
+    backdrop-filter: blur(6px); z-index: 5; }
+  .bar a { text-decoration: none; }
+  .bar nav { display: flex; gap: 18px; white-space: nowrap; }
+  .bar .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* hero */
+  .hero { position: relative; height: calc(100vh - var(--bar)); min-height: 420px; border-bottom: 1px solid var(--line); }
+  .hero iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--ink); }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* intro */
+  .intro { padding: 84px 0 56px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
+  h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(44px, 7vw, 86px); line-height: 0.98; margin: 14px 0 0; letter-spacing: -0.01em; }
+  .intro p { margin: 0 0 16px; color: #d8d0c0; }
+  .intro .lead { font-family: var(--serif); font-size: 21px; line-height: 1.45; color: var(--paper); }
+  .keys { margin: 22px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; color: #d8d0c0; }
+  .keys b { font-weight: 400; color: var(--gold); letter-spacing: 0.12em; font-size: 11px; text-transform: uppercase; padding-top: 3px; }
+
+  /* section heads */
+  .head { border-top: 1px solid var(--line); padding: 56px 0 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 4.4vw, 48px); margin: 0; line-height: 1.05; }
+
+  /* timeline */
+  .entry { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; padding: 44px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .entry:nth-of-type(even) .shot { order: 2; }
+  .entry h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 8px 0 12px; }
+  .entry p { margin: 0 0 12px; color: #d8d0c0; }
+  .entry .took { border-left: 2px solid var(--gold); padding-left: 14px; color: var(--paper); }
+  .entry .took span { display: block; margin-bottom: 2px; }
+  .shot { display: block; border: 1px solid var(--line); background: var(--ink-2); overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; transition: transform 0.6s ease; }
+  a.shot:hover img { transform: scale(1.025); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 14px; }
+  .links a::after { content: " \2197"; color: var(--gold); }
+  .final h3 { color: var(--paper); }
+  .final .num { color: var(--red); }
+
+  /* context figure */
+  .fig { padding: 26px 26px 22px; }
+  .fig .big { font-family: var(--serif); font-size: clamp(30px, 4vw, 44px); line-height: 1; }
+  .fig .big small { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
+  .fig .arrow { color: var(--gold); font-size: 22px; margin: 10px 0; }
+  .rows { margin-top: 22px; border-top: 1px solid var(--line); font-size: 13px; }
+  .rows div { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); color: #d8d0c0; }
+  .rows div b { font-weight: 400; color: var(--paper); }
+
+  /* lessons */
+  .lessons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 56px; padding: 26px 0 64px; counter-reset: l; }
+  .lessons article { padding: 26px 0; border-bottom: 1px solid var(--line); counter-increment: l; }
+  .lessons article::before { content: counter(l, decimal-leading-zero); font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 20px; }
+  .lessons h4 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 4px 0 8px; line-height: 1.2; }
+  .lessons p { margin: 0; color: #d8d0c0; font-size: 15px; }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 60px; color: var(--dim); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px 30px; justify-content: space-between; }
+
+  @media (max-width: 820px) {
+    .intro, .entry, .lessons { grid-template-columns: 1fr; gap: 26px; }
+    .entry:nth-of-type(even) .shot { order: 0; }
+    .intro { padding: 56px 0 40px; }
+    .bar nav a:not(:last-child) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shot img { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="bar caps">
+  <a class="who" href="#top">Steve Elias Oregel &nbsp;/&nbsp; CRCP 6330 Final Project</a>
+  <nav>
+    <a href="#semester">The semester</a>
+    <a href="#learned">What I learned</a>
+    <a href="https://github.com/SteveElias78/Bear-Cave">GitHub</a>
+  </nav>
+</header>
+
+<section class="hero" id="top" aria-label="The Bold Fantastic, live">
+  <iframe src="bold-fantastic/index.html" title="The Bold Fantastic, an interactive p5.js piece. Move the pointer, click, press 1 to 5." loading="eager"></iframe>
+</section>
+
+<main class="wrap">
+
+  <section class="intro">
+    <div>
+      <div class="caps">Final project &nbsp;/&nbsp; Fall 2026</div>
+      <h1>The Bold Fantastic</h1>
+    </div>
+    <div>
+      <p class="lead">An interactive magazine cover, built from my own work. One figure in a red gown stands at the center of an orrery, and five planets orbit her, one for each brand world I have art directed.</p>
+      <p>That is it running live at the top of this page. I did not hand the AI a concept. I handed it my whole curated folder of sketches, campaigns and notes in a single prompt, and every visual decision had to trace back to one of my own files.</p>
+      <p>Below it is the semester that made it possible. Each project taught the next one something.</p>
+      <ul class="keys">
+        <b>Move</b><span>steer the always-down gold stylus</span>
+        <b>Click</b><span>sonic burst, comets off the belt</span>
+        <b>1 to 5</b><span>spotlight a brand world</span>
+        <b>Up / Down</b><span>kaleidoscope segments, 3 to 12</span>
+        <b>Space</b><span>clear the embroidery</span>
+      </ul>
+      <div class="links"><a href="bold-fantastic/index.html">Open it full screen</a><a href="https://github.com/SteveElias78/Bear-Cave/blob/main/final/bold-fantastic/sketch.js">Read the source notes</a></div>
+    </div>
+  </section>
+
+  <div class="head" id="semester">
+    <h2>The semester, in order</h2>
+    <div class="caps">Five builds and this one</div>
+  </div>
+
+  <section class="entry">
+    <a class="shot" href="silvertrace/index.html"><img src="img/silvertrace.jpg" alt="Silvertrace: a red toy frame with a five-pointed star drawn in one continuous line" width="1200" height="800"></a>
+    <div>
+      <div class="caps">Week 2 &nbsp;/&nbsp; Team studio</div>
+      <h3>Silvertrace</h3>
+      <p>A browser drawing toy with one rule: the stylus is always down. You do not draw, you steer, and the line lags and overshoots like two knobs being cranked at once. Vanilla HTML, CSS and JavaScript on a single canvas.</p>
+      <p class="took"><span class="caps">What I took from it</span>The workflow is the deliverable. I specified the toy in plain language, built it with Claude Code and wrote the stage of the loop into every commit message. I also learned the hard way that a public repo does not give teammates write access.</p>
+      <div class="links"><a href="silvertrace/index.html">Play it</a><a href="https://github.com/SteveElias78/CRCP-6330-Creative-Coding-for-the-Web">Repo</a></div>
+    </div>
+  </section>
+
+  <section class="entry">
+    <a class="shot" href="https://github.com/marthanle/CRCP6330ReBrand"><img src="img/sourced.jpg" alt="Sourced: a Pinterest-style feed with a For you and Newest toggle" width="1200" height="800"></a>
+    <div>
+      <div class="caps">Weeks 3 and 4 &nbsp;/&nbsp; Team re-brand</div>
+      <h3>Sourced</h3>
+      <p>Our team's re-brand of Pinterest for people burned by AI slop and dead links. Martha Le, Rhea and Frances Parker each researched one feature, and I built the combined prototype that put all three in one app: customizable quick actions, a chronological feed toggle and a board layout switcher.</p>
+      <p class="took"><span class="caps">What I took from it</span>Research docs make a better prompt than a clever sentence does. And git only records what you commit yourself. My build reached the repo through a teammate's commit, so the history does not show it.</p>
+      <div class="links"><a href="https://github.com/marthanle/CRCP6330ReBrand">Team repo</a></div>
+    </div>
+  </section>
+
+  <section class="entry">
+    <div class="shot fig">
+      <div class="caps">Same question, same folder</div>
+      <div class="big" style="margin-top:14px">152,934<small>characters when I stuffed the whole folder in</small></div>
+      <div class="arrow">&darr;</div>
+      <div class="big">1,184<small>characters with vector search, top 3 chunks</small></div>
+      <div class="rows">
+        <div><b>Stuffing, small local model</b><span>Fast, but it only read the first slice</span></div>
+        <div><b>Stuffing, large cloud model</b><span>Slowest, best answer</span></div>
+        <div><b>Vector search, top 3</b><span>Fast and honest, but thin</span></div>
+        <div><b>Knowledge graph</b><span>Never finished: 18 of 64 batches</span></div>
+        <div><b>Agent over MCP</b><span>Strong, and it stated its own limits</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="caps">Weeks 6 and 7 &nbsp;/&nbsp; Solo lab</div>
+      <h3>Context Curation</h3>
+      <p>I curated a folder of my best work, then asked the same question about it five different ways: the whole folder in one prompt, vector search, a knowledge graph, hybrid retrieval and an agent connected through MCP. I ran a small local model against a large cloud one and wrote down where each got me wrong.</p>
+      <p class="took"><span class="caps">What I took from it</span>How you feed the model matters more than which model it is. Also, a green answer is not proof. One crash left a half-built index that kept answering confidently from 2 of my files.</p>
+      <div class="links"><a href="https://github.com/SteveElias78/Bear-Cave/blob/main/COMPARISON.md">Week 6 comparison</a><a href="https://github.com/SteveElias78/Bear-Cave/blob/main/WEEK7_COMPARISON.md">Week 7 comparison</a></div>
+    </div>
+  </section>
+
+  <section class="entry">
+    <a class="shot" href="elemental-ribbons/index.html"><img src="img/elemental-ribbons.jpg" alt="Elemental Ribbons: a golden mandala with a red ribbon of fabric sweeping across it" width="1200" height="800"></a>
+    <div>
+      <div class="caps">Week 7 &nbsp;/&nbsp; First art from context</div>
+      <h3>Elemental Ribbons</h3>
+      <p>The first piece built from that folder. An agent searched my work through the MCP server and assembled a portrait of my practice: a color field, a mandala, prisms, a flock and a gown that keeps its physics while changing element in each of six worlds.</p>
+      <p class="took"><span class="caps">What I took from it</span>Retrieval finds themes, not details. It knew I make mandalas. It never found the numbers inside them. And my context had no brand colors at all, so the model had to guess every one.</p>
+      <div class="links"><a href="elemental-ribbons/index.html">Play it</a><a href="https://github.com/SteveElias78/Bear-Cave/blob/main/art/context-portrait/sketch.js">Source</a></div>
+    </div>
+  </section>
+
+  <section class="entry">
+    <a class="shot" href="https://github.com/SteveElias78/Bear-Cave/tree/main/art/week9-the-bold-fantastic"><img src="img/bold-fantastic-week9.jpg" alt="The Week 9 version of The Bold Fantastic, where the gown still reads as a cone" width="1200" height="750"></a>
+    <div>
+      <div class="caps">Week 9 &nbsp;/&nbsp; Context stuffing</div>
+      <h3>The Bold Fantastic, first cut</h3>
+      <p>The opposite approach: all 148,864 characters of my context in one prompt. This time the model used specifics. Every ellipse is tilted by 0.654, a ratio I pixel-measured for an older sketch. The gown moves on the real 55-frame timing of my Red Dress GIF. The gold line is the Silvertrace stylus from Week 2.</p>
+      <p class="took"><span class="caps">What I took from it</span>Stuffing brings the noise in with the signal, so curation matters even more. And the best call that night was mine: I cut the masthead the model had put across the top.</p>
+      <div class="links"><a href="https://github.com/SteveElias78/Bear-Cave/blob/main/art/week9-the-bold-fantastic/BUILD_NOTES.md">Week 9 build notes</a></div>
+    </div>
+  </section>
+
+  <section class="entry final">
+    <div>
+      <div class="caps"><span class="num">Final</span> &nbsp;/&nbsp; This page</div>
+      <h3>Finished, gathered and published</h3>
+      <p>For the final I closed the biggest gap from Week 9. The gown read as a cone, so it became a figure: shoulders, a waist, arms, and a train that trails away from the direction of each sweep. Then I gathered the semester into this page and published it with Firebase Hosting, so it is a link and not a ZIP file.</p>
+      <p class="took"><span class="caps">Why this is my synthesis</span>Git as the record, from Week 2. Specs as prompts, from Sourced. Curated context, from the lab. Art direction, from fifteen years in fashion editorial. They all meet in one piece.</p>
+      <div class="links"><a href="https://github.com/SteveElias78/Bear-Cave#readme">Read the README</a></div>
+    </div>
+    <a class="shot" href="#top"><img src="img/bold-fantastic.jpg" alt="The Bold Fantastic, final version" width="1200" height="750"></a>
+  </section>
+
+  <div class="head" id="learned">
+    <h2>What I learned</h2>
+    <div class="caps">Successes and failures</div>
+  </div>
+
+  <section class="lessons">
+    <article>
+      <h4>I direct, AI builds, I review.</h4>
+      <p>Every project here ran on that loop. The parts that went well were the ones where I gave direction and a quality bar, then looked hard at what came back.</p>
+    </article>
+    <article>
+      <h4>Do not trust "done."</h4>
+      <p>A half-built search index answered questions confidently. A file copy reported success and delivered an old version. Both times I only caught it by looking at the thing running.</p>
+    </article>
+    <article>
+      <h4>Curation is the real prompt.</h4>
+      <p>The model could use my measured ratios and frame timings because I had already written them down in my own words. The gaps in my folder, like brand colors, became guesses in the art.</p>
+    </article>
+    <article>
+      <h4>Git is the memory.</h4>
+      <p>Commit messages that name the stage of the work let me, a teammate or an agent pick the project back up. Work that I did not commit myself is invisible, however real it was.</p>
+    </article>
+    <article>
+      <h4>Taste does not come from the context.</h4>
+      <p>The model can mimic what I give it. It could not tell me the cover looked better with nothing written across the top. That call stays with me.</p>
+    </article>
+    <article>
+      <h4>What I would still fix.</h4>
+      <p>Real brand color specs in my context. Touch support. A proper performance pass on the flock. And a knowledge graph that actually finishes building.</p>
+    </article>
+  </section>
+
+  <footer>
+    <span>Steve Elias Oregel. CRCP 6330 Creative Coding for the Web, SMU Meadows, Fall 2026.</span>
+    <span>p5.js and vanilla HTML, CSS and JavaScript. Built with Claude. Hosted on Firebase.</span>
+  </footer>
+</main>
+
+</body>
+</html>
