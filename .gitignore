@@ -71,3 +71,6 @@ htmlcov/
 ._*
 Thumbs.db
 Desktop.ini
+
+# Firebase deploy cache (machine-specific)
+.firebase/
